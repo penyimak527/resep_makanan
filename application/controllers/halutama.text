@@ -1,0 +1,410 @@
+<?php
+class Halutama extends CI_Controller{
+
+    public function __construct(){
+        parent::__construct( );
+        $this->load->model('m_resep');
+        $this->load->library('pagination');
+    }
+
+    public function index(){
+        $this->load->view('v_utama');
+        $this->load->view('v_footer');
+    }
+
+    //ambil semua data 
+    public function ambild(){
+        $data = $this->m_resep->ambils();
+        //keluar nya data langsung json
+        echo json_encode($data);
+    }
+
+    public function info($id_makanan){
+        $data = $this->m_resep->ambil_id($id_makanan);
+        echo json_encode($data);
+    }
+    
+    public function tambahr(){
+        //untuk ambil data dari form ke dalam database
+        $nama = $this->input->post('nama');
+        $deskripsi = $this->input->post('deskripsi');
+        $jenis = $this->input->post('jenis');
+        $cara   = $this->input->post('cara');
+        $bahan= $this->input->post('bahan');
+        // $gambar= $this->input->post('gambar');
+
+        $gambar = $_FILES['gambar'];
+        if ($gambar === null) {
+            # code...
+            echo "tidak ada file";
+        }
+        else {
+            # code... configurasi
+            $config['upload_path']      = './images/';
+            //conf jenis file
+            $config['allowed_types']    = 'jpg|jpeg|png';
+            //config max
+            // $config['max_size']     = 2028;
+
+            //load library
+            $this->load->library('upload', $config);
+            //jk gagl upload
+            if(!$this->upload->do_upload('gambar')){
+                echo "gagal upload "; die();
+            }
+            else {
+                # code... jk berhasil
+                $gambar = $this->upload->data('file_name');
+            }
+        }
+        ////menjadi array yang akan dimasukkan ke dalam database
+        $form = array(
+            'nama_makanan'  => $nama,
+            'deskripsi_singkat' => $deskripsi,
+            'jenis_pengolahan'     => $jenis,
+            'cara'      =>      $cara,
+            'bahan_bahan'     => $bahan,
+            'gambar'    => $gambar,
+        );
+        $this->m_resep->tambah($form);
+    }
+
+    //hapus card
+    public function hapus($id_makanan){
+        $data = $this->m_resep->hapusdat($id_makanan);
+
+        if ($data ) {
+            # code...
+            $path = './images/'. $data->gambar;
+            //hapus file
+            if (file_exists($path)) {
+                unlink($path);
+                echo "file dihapus";
+                echo "<script>console.log('jalan');</script>";
+            }
+            else {
+                echo "<script>console.log('gagal');</script>";
+            }
+        }
+        echo json_encode($data);
+
+    }
+
+    
+    //edit suatu data
+    public function v_edit($id_makanan){
+        $data = $this->m_resep->tampile($id_makanan);
+        echo json_encode($data);
+    }
+
+    //update data
+    public function update($id_makanan = null){
+        $id = $this->input->post('id_makanan');
+        if ($id == null) {
+            # code...
+            show_error('data tidak ditemukan', 404);
+            return;
+        } else {
+            //ambil data lama
+            $ambill = $this->m_resep->ambil_id('tbl_makanan', ['id_makanan' => $id ]);
+            $gambarl = $ambill ? $ambill->gambar : null;
+
+            $nama = $this->input->post('nama');
+            $deskripsi = $this->input->post('deskripsi');
+            $jenis = $this->input->post('jenis');
+            $bahan = $this->input->post('bahan');
+            $cara = $this->input->post('cara');
+
+            //config untuk gambar
+            $config['upload_path'] = 'images/';
+            $config['allowed_types'] = 'jpg|png|peg';
+
+            //load library
+            $this->load->library('upload', $config);
+            $gambar_b = $gambarl;
+
+            //jk pengguna up baru img
+            if (!empty($_FILES['gambar']['name'])) {
+                if ($this->upload->do_upload('gambar')) {
+                    $uploadd = $this->upload->data();
+                    $gambar_b = $uploadd['file_name'];
+
+                    //hapus gambar lama di folder
+                    if ($gambarl && file_exists('images/'. $gambarl)) {
+                        unlink('images/'. $gambarl);
+                    }
+                    # code...
+                } else {
+                    echo "upload gambar gagal" . $this->upload->display_errors();
+                    die();
+                }
+                
+            }
+
+            //menjadikan array 
+            $datapost = array(
+                'nama_makanan' => $nama,
+                'deskripsi_singkat' => $deskripsi,
+                'jenis_pengolahan' => $jenis,
+                'bahan_bahan'   => $bahan,
+                'cara'      => $cara,
+                'gambar'    => $gambar_b,
+
+            );
+            $dimana = array(
+                'id_makanan'    => $id,
+            );
+            $kumpul = $this->m_resep->update($datapost, $dimana , 'tbl_makanan');
+            echo json_encode($kumpul);
+
+            
+        }
+        
+    }
+
+    //cari data
+    public function cari(){
+        $key = $this->input->get('cariba');
+        $data = $this->m_resep->cari($key);
+        echo json_encode($data);
+    }
+
+    // paginasi 
+    public function pag(){
+        $limit = 4;
+        $page = $this->input->get('page') ?? 1;
+        if ($page < 1 ) {
+            $page = 1;
+        }
+        $offset = ($page - 1)* $limit;
+
+        // ambil dari offset dimulai dari angka yang dihasilkan offset
+        $total = $this->m_resep->datcount();
+
+        //configuration pagination
+        $config['base_url'] = base_url('halutama/pag');
+        $config['total_rows'] = $total;
+        $config['per_page'] = $limit;
+        $config['use_page_numbers'] = TRUE;
+        $config['page_query_string'] = TRUE;
+        $config['query_string_segment'] = 'page';
+
+         // Kosongkan tampilan HTML default
+        $config['full_tag_open'] = '';
+        $config['full_tag_close'] = '';
+        $config['cur_tag_open'] = '';
+        $config['cur_tag_close'] = '';
+        $config['num_tag_open'] = '';
+        $config['num_tag_close'] = '';
+
+
+
+        //dipanggil
+        $this->pagination->initialize($config);
+
+        $data = $this->m_resep->getlimit($limit, $offset);
+
+         echo json_encode([
+            'data'      => $data,
+            'total'     => $total,
+            'pagination' => $this->pagination->create_links(),
+            'page'      => (int)$page,
+            'limit'     => $limit
+        ]);
+
+
+    }
+    
+}
+?>
+
+
+
+
+
+
+
+
+   <!-- // public function tambahr(){
+    //     //untuk ambil data dari form ke dalam database
+    //     $nama = $this->input->post('nama');
+    //     $deskripsi = $this->input->post('deskripsi');
+    //     $jenis = $this->input->post('jenis');
+    //     $cara   = $this->input->post('cara');
+    //     $bahan= $this->input->post('bahan');
+    //     // $gambar= $this->input->post('gambar');
+
+    //     $gambar = $_FILES['gambar'];
+    //     if ($gambar === null) {
+    //         # code...
+    //         echo "tidak ada file";
+    //     }
+    //     else {
+    //         # code... configurasi
+    //         $config['upload_path']      = './images/';
+    //         //conf jenis file
+    //         $config['allowed_types']    = 'jpg|jpeg|png';
+    //         //config max
+    //         // $config['max_size']     = 2028;
+
+    //         //load library
+    //         $this->load->library('upload', $config);
+    //         //jk gagl upload
+    //         if(!$this->upload->do_upload('gambar')){
+    //             echo "gagal upload "; die();
+    //         }
+    //         else {
+    //             # code... jk berhasil
+    //             $gambar = $this->upload->data('file_name');
+    //         }
+    //     }
+    //     ////menjadi array yang akan dimasukkan ke dalam database
+    //     $form = array(
+    //         'nama_makanan'  => $nama,
+    //         'deskripsi_singkat' => $deskripsi,
+    //         'jenis_pengolahan'     => $jenis,
+    //         'cara'      =>      $cara,
+    //         'bahan_bahan'     => $bahan,
+    //         'gambar'    => $gambar,
+    //     );
+    //     $this->m_resep->tambah($form);
+    // } -->
+
+        <!-- public function hapus($id_makanan){
+        $data = $this->m_resep->hapusdat($id_makanan);
+
+        if ($data ) {
+            # code...
+            $path = './images/'. $data->gambar;
+            //hapus file
+            if (file_exists($path)) {
+                unlink($path);
+                echo "file dihapus";
+                echo "<script>console.log('jalan');</script>";
+            }
+            else {
+                echo "<script>console.log('gagal');</script>";
+            }
+        }
+        echo json_encode($data);
+
+    } -->
+
+     <!-- //update data
+    public function update($id_makanan = null){
+        $id = $this->input->post('id_makanan');
+        if ($id == null) {
+            # code...
+            show_error('data tidak ditemukan', 404);
+            return;
+        } else {
+            //ambil data lama
+            $ambill = $this->m_resep->ambil_id('tbl_makanan', ['id_makanan' => $id ]);
+            $gambarl = $ambill ? $ambill->gambar : null;
+
+            $nama = $this->input->post('nama');
+            $deskripsi = $this->input->post('deskripsi');
+            $jenis = $this->input->post('jenis');
+            $bahan = $this->input->post('bahan');
+            $cara = $this->input->post('cara');
+
+            //config untuk gambar
+            $config['upload_path'] = 'images/';
+            $config['allowed_types'] = 'jpg|png|peg';
+
+            //load library
+            $this->load->library('upload', $config);
+            $gambar_b = $gambarl;
+
+            //jk pengguna up baru img
+            if (!empty($_FILES['gambar']['name'])) {
+                if ($this->upload->do_upload('gambar')) {
+                    $uploadd = $this->upload->data();
+                    $gambar_b = $uploadd['file_name'];
+
+                    //hapus gambar lama di folder
+                    if ($gambarl && file_exists('images/'. $gambarl)) {
+                        unlink('images/'. $gambarl);
+                    }
+                    # code...
+                } else {
+                    echo "upload gambar gagal" . $this->upload->display_errors();
+                    die();
+                }
+                
+            }
+
+            //menjadikan array 
+            $datapost = array(
+                'nama_makanan' => $nama,
+                'deskripsi_singkat' => $deskripsi,
+                'jenis_pengolahan' => $jenis,
+                'bahan_bahan'   => $bahan,
+                'cara'      => $cara,
+                'gambar'    => $gambar_b,
+
+            );
+            $dimana = array(
+                'id_makanan'    => $id,
+            );
+            $kumpul = $this->m_resep->update($datapost, $dimana , 'tbl_makanan');
+            echo json_encode($kumpul);
+
+            
+        }
+        
+    } -->
+
+        <!-- //cari data
+    public function cari(){
+        $key = $this->input->get('cariba');
+        $data = $this->m_resep->cari($key);
+        echo json_encode($data);
+    } -->
+
+
+      <!-- // paginasi 
+    public function pag(){
+        $limit = 4;
+        $page = $this->input->get('page') ?? 1;
+        if ($page < 1 ) {
+            $page = 1;
+        }
+        $offset = ($page - 1)* $limit;
+
+        // ambil dari offset dimulai dari angka yang dihasilkan offset
+        $total = $this->m_resep->datcount();
+
+        //configuration pagination
+        $config['base_url'] = base_url('halutama/pag');
+        $config['total_rows'] = $total;
+        $config['per_page'] = $limit;
+        $config['use_page_numbers'] = TRUE;
+        $config['page_query_string'] = TRUE;
+        $config['query_string_segment'] = 'page';
+
+         // Kosongkan tampilan HTML default
+        $config['full_tag_open'] = '';
+        $config['full_tag_close'] = '';
+        $config['cur_tag_open'] = '';
+        $config['cur_tag_close'] = '';
+        $config['num_tag_open'] = '';
+        $config['num_tag_close'] = '';
+
+
+
+        //dipanggil
+        $this->pagination->initialize($config);
+
+        $data = $this->m_resep->getlimit($limit, $offset);
+
+         echo json_encode([
+            'data'      => $data,
+            'total'     => $total,
+            'pagination' => $this->pagination->create_links(),
+            'page'      => (int)$page,
+            'limit'     => $limit
+        ]);
+
+
+    } -->

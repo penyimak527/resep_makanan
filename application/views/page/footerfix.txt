@@ -1,0 +1,648 @@
+<!-- Modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title " id="exampleModalLabel">Tambah resep</h4>
+                <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <ion-icon name="close-outline"></ion-icon>
+                </button>
+            </div>
+            <div class="modal-body m-1">
+                <form id="isiData">
+                    <div class="form-grup">
+                        <label for="">Nama Makanan</label>
+                        <input type="text" name="nama" id="nama" class="form-control">
+                    </div>
+                    <div class="form-grup">
+                        <label for="">Deskripsi</label>
+                        <input type="text" name="deskripsi" id="deskripsi" class="form-control">
+                    </div>
+                    <div class="form-grup">
+                        <label for="">Jenis Pengolahan</label>
+                        <select name="jenis" class="form-control" id="jenis">
+                            <option value="">--Pilih Pengolahan--</option>
+                            <option value="g">Goreng</option>
+                            <option value="k">Kuah</option>
+                            <option value="b">Bakar</option>
+                            <option value="kuu">Kukus</option>
+                        </select>
+                    </div>
+                    <div class="form-grup">
+                        <label for="">bahan-bahan</label>
+                        <textarea class="form-control" name="bahan" id="bahan" rows="3"></textarea>
+                    </div>
+                    <div class="form-grup">
+                        <label for="">cara-cara</label>
+                        <input type="text" name="cara" id="cara" class="form-control">
+                    </div>
+                    <div class="form-grup">
+                        <label for="">Gambar</label>
+                        <input type="file" class="form-control" id="gambar" name="gambar" required>
+                    </div>
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-primary" onclick="simpanData()">Save changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- modal untuk detail  -->
+<!-- Full screen modal -->
+<!-- <div class="modal-dialog modal-fullscreen-sm-down" id="modalDetail" tabindex="-1" aria-labelledby="modalDetailLabel" aria-hidden="true">
+  ... e fhfhjb
+</div>
+ -->
+
+<div class="modal fade " id="modalWrapper" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-body" id="modalContent">
+                <!-- Isi detail AJAX akan muncul di sini -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- modal untuk table -->
+ <!-- <div class="modal-dialog modal-xl" id="tabled">
+
+ </div>
+ -->
+
+ 
+    <!-- <script src="http://localhost/belajarci3/sb_admin/vendor/jquery/jquery.min.js"></script>
+    <script src="http://localhost/belajarci3/sb_admin/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>  -->
+
+<!-- Core plugin JavaScript-->
+<!-- <script src="http://localhost/belajarci3/sb_admin/vendor/jquery-easing/jquery.easing.min.js"></script> -->
+
+<!-- Custom scripts for all pages-->
+<!-- <script src="http://localhost/belajarci3/sb_admin/js/sb-admin-2.min.js"></script> -->
+
+<!-- Page level plugins -->
+<!-- <script src="http://localhost/belajarci3/sb_admin/vendor/chart.js/Chart.min.js"></script> -->
+
+<!-- Page level custom scripts -->
+        <!-- <script src="http://localhost/belajarci3/sb_admin/js/demo/chart-area-demo.js"></script>
+        <script src="http://localhost/belajarci3/sb_admin/js/demo/chart-pie-demo.js"></script> -->
+
+<!-- Page level plugins -->
+<!-- <script src="http://localhost/belajarci3/sb_admin/vendor/datatables/jquery.dataTables.min.js"></script>
+    <script src="http://localhost/belajarci3/sb_admin/vendor/datatables/dataTables.bootstrap4.min.js"></script> -->
+
+<!-- Page level custom scripts -->
+ <!-- <script src="http://localhost/belajarci3/sb_admin/js/demo/datatables-demo.js"></script> -->
+
+
+<!-- untuk script javascript dll -->
+<!-- <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-kmHvs0B+OpCW5GVHUNjv9rOmY0IvSIRcf7zGUDTDQM8=" crossorigin="anonymous"></script>  -->
+       <!-- integrity="sha384-TFq2gdC5SENKe1nNGL1h3n8dqQInV5CI+kDwDFuc9AxEgu3I2N1IjMIEewLPfSBb" -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous">
+</script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</body>
+
+</html>
+
+<script>
+    window.onload = function () {
+        tampildata(1);
+    }
+//const item = key[0]; // sama seperti data[0] di PHP
+
+//console.log(item.nama_makanan);          // Output: Nasi goreng
+//console.log(item.deskripsi_singkat);     // Output: berikut cara membuat nasi goreng
+//console.log(item.bahan_bahan);           // Output: nasi dingin, merica, garam, sasa
+
+//search data
+function pencarian(katanya) {
+    const url = "<?= base_url('halutama/cari')?>?cariba=" + encodeURIComponent(katanya);
+    const ajax = new XMLHttpRequest();
+
+    ajax.onload = function() {
+        // document.getElementById('all').innerHTML = this.responseText;
+        const data = JSON.parse(this.responseText);
+        let htmlp = '';
+
+        if (data.length === 0) {
+            htmlp += `tidak ada data`;
+            alert('tidak ada data');
+            setTimeout(() => {
+                tampildata();
+                console.log('pindah halaman');
+            }, 5000);
+        } else {
+            data.forEach(cary => {
+                htmlp += `
+<div class="card m-2 d-flex" style="width: 15rem; cursor: pointer;" onclick="lihatInfo(${cary.id_makanan})" id="cardi">
+    <img src="<?= base_url('images/')?>${cary.gambar}" class="card-img-top" alt="${cary.gambar}">
+    <div class="card-body">
+    <h4>${cary.nama_makanan}</h4>
+  </div>
+</div>`;
+            });
+        }
+
+        document.getElementById('all').innerHTML = htmlp;
+    }
+    ajax.open("GET", url);
+    ajax.send();
+}
+
+
+//baca semua data
+// function tampildata() {
+//     const ajax = new XMLHttpRequest();
+//     const url = "<= base_url('halutama/ambild') ?>";
+//     ajax.onload = function() {
+//         document.getElementById('all').innerHTML = this.responseText;
+//         const menampilkan = JSON.parse(this.responseText);
+//         let html = '';
+//         menampilkan.forEach(item => {
+//             // <a href="<= base_url('halutama/info/')?>${item.id_makanan}">egev</a>
+//             html += `      
+//             <div class="card m-2 d-flex" style="width: 15rem; cursor: pointer;" onclick="lihatInfo(${item.id_makanan})" id="cardi">
+//     <img src="<= base_url('images/')?>${item.gambar}" class="card-img-top" alt="${item.gambar}">
+//     <div class="card-body">
+//     <h4>${item.nama_makanan}</h4>
+//   </div>
+// </div>
+//             `;
+
+//         });
+
+//         document.getElementById('all').innerHTML = html;
+//         // console.log(this.responseText);
+//     };
+//     ajax.open("GET", url);
+//     ajax.send();
+// }
+
+// tampildata();
+// setInterval(
+//     function () {
+//     tampildata();
+//     console.log('jalan');
+//     }
+//     , 5000);
+
+//insert data
+function simpanData() {
+    // let nama = document.getElementById("nama");
+    //tanpa ambil satu persatu
+    const ajax = new XMLHttpRequest();
+    const form = document.getElementById("isiData");
+    const formData = new FormData(form);
+    const url = "<?= site_url('halutama/tambahr')?>";
+    ajax.onload = function() {
+        //jika status
+        if (ajax.status === 200) {
+            // tampil data di console
+            console.log(this.responseText);
+            //jalankan func tampildata
+            tampildata();
+        } else {
+            // tampildata();
+            console.error("respon gagal ", ajax.status, this.responseText);
+        }
+    }
+    ajax.open("POST", url);
+    ajax.send(formData);
+}
+
+//untuk ,modal informasi setiap card
+//detail data
+// function lihatInfo(id_makanan) {
+//     $.ajax({
+//         url: "<= base_url('halutama/info/')?>",
+//         type: 'POST',
+//         data: {
+//             id_makanan: id_makanan
+//         },
+//         datatype: 'JSON',
+//         success: function(data, status, response) {
+//             console.log(status);
+//             console.log(data);
+            
+            
+//             const det = JSON.parse(data);
+//             let bahan = det.bahan_bahan
+//                 .split('\n')
+//                 .map(det => `<li>${det}</li>`)
+//                 .join('');
+//             let cara = det.cara
+//                 .split('\n')
+//                 .map(det => `<li>${det}</li>`)
+//                 .join('');
+//             // console.log(det);
+
+//             html = '';
+//             html += `
+//             <p>Informasi sebuah produk</p>
+//             <h2>${det.nama_makanan}</h2>
+//             <img src="<= base_url('images/')?>${det.gambar}" class="card-img-top"  alt="${det.gambar}" style="width: 20rem;">
+//             <p class="card-text">Deskripsi singkat : ${det.deskripsi_singkat}</p>
+//             <p>Bahan-bahan yang dibutuhkan :</p>
+//             <p>${bahan}</p>
+//             <p>Cara pembuatan :</p>
+//             <p>${cara}</p>
+
+//             <a onclick="vedit('${btoa(JSON.stringify(det))}')" class="btn btn-warning" id="editd">edit</a>
+//             <a onclick="hapus(${det.id_makanan})" class="btn btn-danger" id="hapusd">delete</a>
+//             `;
+
+//             $('#modalContent').html(html);
+//             const modal = new bootstrap.Modal(document.getElementById('modalWrapper'));
+//             modal.show();
+//         },
+
+//     })
+// }
+
+function hapus(id_makanan) {
+    const ajax = new XMLHttpRequest();
+    // document.getElemetById('hapusd').innerHTML = this.responseText;
+    const url = "<?= site_url('halutama/hapus/')?>" + id_makanan;
+    if (!confirm("Yakin ingin menghapus data?")) return;
+    ajax.onload = function() {
+        if (ajax.status === 200) {
+            console.log(this.responseText);
+            //refresh data
+            // untuk menutup modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('modalWrapper'));
+            if (modal) modal.hide();
+            tampildata();
+        };
+    };
+    // if (!confirm("Yakin ingin menghapus data?")) return;
+    ajax.open("GET", url);
+    ajax.send();
+}
+tampildata();
+
+//tampil data edit
+function vedit(id_makanan) {
+    const ajax = new XMLHttpRequest();
+    const url = "<?= site_url('halutama/v_edit/')?>" + encodeURIComponent(id_makanan);
+    let html = "";
+    ajax.onload = function() {
+        if (ajax.status === 200) {
+            const item = JSON.parse(this.responseText);
+            console.log(item);
+            const data = item;
+            let selected = item.jenis_pengolahan;
+            let gambar = item.gambar;
+            html += `
+      <form id="updata" method="post" enctype="multipart/form-data">
+                    <div class="form-grup">
+                        <label for="">Nama</label>
+                        <input type="hidden" name="id_makanan" value="${data.id_makanan}"  readonly>
+                        <input type="text" name="nama" id="nama" class="form-control" value="${data.nama_makanan}">
+                    </div>
+                    <div class="form-grup">
+                        <label for="">Deskripsi</label>
+                        <input type="text" name="deskripsi" id="deskripsi" class="form-control" value="${data.deskripsi_singkat}">
+                    </div>
+                    <div class="form-grup">
+                        <label for="">Jenis Pengolahan</label>
+                        <select name="jenis" class="form-control" id="jenis" >
+                            <option value="">--Pilih Pengolahan--</option>
+                            <option value="g" ${selected === 'g' ? 'selected' : ''}>Goreng</option>
+                            <option value="k" ${selected === 'k' ? 'selected' : ''}>Kuah</option>
+                            <option value="b" ${selected === 'b' ? 'selected' : ''}>Bakar</option>
+                            <option value="kuu" ${selected === 'kuu' ? 'selected' : ''}>Kukus</option>
+                        </select>
+                    </div>
+                    <div class="form-grup">
+                        <label for="">bahan-bahan</label>
+                        <textarea class="form-control" name="bahan" id="bahan" rows="3" >${data.bahan_bahan}</textarea>
+                    </div>
+                    <div class="form-grup">
+                        <label for="">cara-cara</label>
+                        <input type="text" name="cara" id="cara" class="form-control" value="${data.cara}">
+                    </div>
+                    <div class="form-grup">
+                        <label for="">Gambar</label>
+                        <img src="${gambar ? '<?= base_url('images/')?>' + gambar : '<?= base_url('images/default.png')?>'}"  style="width: 20rem;" class="m-2 rounded">
+                        <input type="file" class="form-control" id="gambar" name="gambar">
+                    </div>
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="simpanedit(${data.id_makanan})">Save changes</button>
+                </form>
+      `;
+            document.getElementById('modalContent').innerHTML = html;
+        }
+
+    }
+    ajax.open('GET', url);
+    ajax.send();
+}
+
+function simpanedit(id_makanan) {
+    const ajax = new XMLHttpRequest();
+    const url = "<?= base_url('halutama/update/')?>" + encodeURIComponent(id_makanan);
+    const formg = document.getElementById("updata");
+    const formData = new FormData(formg);
+
+    ajax.onload = function name(params) {
+      if (ajax.status === 200) {
+        console.log(this.responseText);
+        // console.log('testing simpan'); 
+        tampildata();
+        window.location.reload();
+        // console.log(url);
+      }
+      }
+      ajax.open("POST", url);
+      ajax.send(formData);
+    }
+
+    //pagination
+// function tampildata(page = 1) {
+//     const ajax = new XMLHttpRequest();
+//     const url = `<= base_url('halutama/pag?page=')?>${page}`;
+//     ajax.onload = function() {
+//         document.getElementById('all').innerHTML = this.responseText;
+//         const menampilkan = JSON.parse(this.responseText);
+//         console.log(menampilkan);
+//         const pagination = menampilkan.pagination;
+//         let html = '';
+//         menampilkan.data.forEach(item => {
+//             // <a href="<= base_url('halutama/info/')?>${item.id_makanan}">egev</a>
+//             html += `      
+//             <div class="card m-2 d-flex" style="width: 15rem; cursor: pointer;" onclick="lihatInfo(${item.id_makanan})" id="cardi">
+//     <img src="<= base_url('images/')?>${item.gambar}" class="card-img-top" alt="${item.gambar}">
+//     <div class="card-body">
+//     <h4>${item.nama_makanan}</h4>
+//   </div>
+// </div>`;
+//         });
+//         document.getElementById('pagination').innerHTML = pagination;
+//         // html += `
+//         // <div class="mt-3" id="pagination">${pagination}</div>
+//         // `;
+
+//         document.getElementById('all').innerHTML = html;
+//         // console.log(this.responseText);
+//     };
+//     ajax.open("GET", url);
+//     ajax.send();
+// }
+
+function carib() {
+    pencarian(document.getElementById('katanya').value)
+}
+
+function tampildata(page = 1) {
+    const ajax = new XMLHttpRequest();
+    const url = `<?= base_url('halutama/pag?page=')?>${page}`;
+    ajax.onload = function() {
+        const menampilkan = JSON.parse(this.responseText);
+        document.getElementById('all').innerHTML = this.responseText;
+
+        const data = menampilkan.data;
+        const total = menampilkan.total;
+        const limit = menampilkan.limit;
+        const jumpage = menampilkan.page;
+        let html = '';
+        menampilkan.data.forEach(item => {
+            // <a href="<= base_url('halutama/info/')?>${item.id_makanan}">egev</a>
+            html += `      
+            <div class="card m-2 d-flex" style="width: 15rem; cursor: pointer;" onclick="lihatInfo(${item.id_makanan})" id="cardi">
+    <img src="<?= base_url('images/')?>${item.gambar}" class="card-img-top" alt="${item.gambar}">
+    <div class="card-body">
+    <h4>${item.nama_makanan}</h4>
+  </div>
+</div>`;
+        });
+        // document.getElementById('pagination').innerHTML = pagination;
+        document.getElementById('all').innerHTML = html;
+        
+        //btn paginasi
+        let pagination = ''
+        const totpage = Math.ceil(total / limit);
+        for (let i = 1; i <= totpage; i++) {
+            pagination += `
+            <button class="btn btn-sm ${i === jumpage ? 'btn-primary' : 'btn-outline-primary'} p-1 m-1" onclick="tampildata(${i})">${i}</button>
+            `;
+        }
+        document.getElementById('pagination').innerHTML = pagination;
+    };
+    ajax.open("GET", url);
+    ajax.send();
+}
+
+
+tampildata();
+</script>
+</body>
+</html>
+
+
+
+
+function tampildata() {
+    var search = $('#carikata').val();
+    $.ajax({
+        url: "<?= base_url('halutama/ambildata');?>",
+        type: 'POST',
+        data: {
+            key: search,
+        },
+        dataType: 'JSON',
+        success: function(data, response) {
+            htmll = '';
+            if (data.length == 0) {
+                htmll += `
+                <p>tidak ada data</p>
+                `;
+                $('#all').html(htmll);
+                $('#pagination').html(''); // kosongkan pagination
+                return;
+            } else {
+                data.forEach(item => {
+                    htmll += `
+                    <div class="card m-2 d-flex cardata" style="width: 15rem; cursor: pointer; " onclick="lihatInfo(${item.id_makanan})">
+                        <img src="<?= base_url('images/')?>${item.gambar}" class="card-img-top" alt="${item.gambar}">
+                        <div class="card-body">
+                            <h4>${item.nama_makanan}</h4>
+                        </div>
+                    </div>
+                    `;
+                });
+            }
+            $('#all').html(htmll);
+            paging($('#all .cardata'), 10);
+        },
+    })
+}
+
+
+//paginasi 
+function paging($selector, jumlah_tampil = 10) {
+    console.log($selector, jumlah_tampil)
+    window.tp = new Pagination('#pagination', {
+        itemsCount: $selector.length,
+        pageSize: parseInt(jumlah_tampil),
+        onPageChange: function(paging) {
+            let start = paging.pageSize * (paging.currentPage - 1);
+            let end = start + paging.pageSize;
+            let $rows = $selector;
+
+            console.log("Halaman berubah:", paging.currentPage);
+            console.log("Jumlah elemen yang dipilih:", $rows.length);
+            console.log("Rentang indeks:", start, "-", end);
+
+            $rows.hide();
+            console.log("Setelah hide, apakah elemen pertama tersembunyi?", $rows.eq(0).css('display'));
+
+            for (let i = start; i < end; i++) {
+                if ($rows.eq(i).length) {
+                    $rows.eq(i).css('display', 'flex'); // Sesuaikan dengan display type yang Anda gunakan
+                }
+            }
+            console.log("Setelah show, apakah elemen pertama di halaman ini terlihat?", $rows.eq(start).css(
+                'display'));
+        }
+    })
+
+}
+<!-- //untuk menampilkan data yang sudah bisa
+// function tampildata() {
+//         $.ajax({
+//         url: "<= base_url('halutama/ambildata');?>",
+//         type: 'POST',
+//         dataType: 'JSON',
+
+//         success: function(response ,status ,data) {
+//             const ambil = response;
+//             console.log(ambil);
+//             html = '';
+//                 ambil.forEach(item => {
+//                     html += `<div class="card m-2 d-flex" style="width: 15rem; cursor: pointer;" onclick="lihatInfo(${item.id_makanan})" id="cardi">
+//                                 <img src="<= base_url('images/')?>${item.gambar}" class="card-img-top" alt="${item.gambar}" >
+//                                 <div class="card-body">
+//                                 <h4>${item.nama_makanan}</h4>
+//                                 </div>
+//                                 </div>`;
+//                 });
+
+//             $('#all').html(html);
+//         },
+//     })
+//     }
+
+// function clickd() {
+//     $('#btncari').click(function () {
+//         const key = $('#carikata').val();
+//         tampildata(key);
+//     })
+// }
+
+// function tampildata(key) {
+//         $.ajax({
+//             url: "<= base_url('halutama/ambildata');?>",
+//             type: 'POST',
+//             data: {
+//                 key: key,
+//             },
+//             dataType: 'JSON',
+//             success: function(data, response) {
+//                 $('#all').empty();
+//                 console.log(data);
+//                 console.log(response);
+//                 htmll = '';
+//                 if (data.length == 0) {
+//                     htmll += `
+//                 <p>tidak ada data</p>
+//                 `;
+//                 } else {
+//                     data.forEach(item => {
+
+//                         console.log(item);
+
+//                         htmll += `
+//                     <div class="card m-2 d-flex" style="width: 15rem; cursor: pointer;" onclick="lihatInfo(${item.id_makanan})" id="cardi">
+//                                 <img src="<= base_url('images/')?>${item.gambar}" class="card-img-top" alt="${item.gambar}" >
+//                                 <div class="card-body">
+//                                 <h4>${item.nama_makanan}</h4>
+//                                 </div>
+                                
+//                                 </div>
+//                     `;
+//                     });
+//                 }
+//                 $('#all').html(htmll);
+//                 // let jumlah_a = parseInt($('#id-length-0').val());
+//                 // pagin($('card '), jumlah_a)
+//             },
+
+//     })
+// } -->
+
+
+<!-- function tampildata() {
+    var search = $('#carikata').val();
+    $.ajax({
+        url: "<= base_url('halutama/ambildata');?>",
+        type: 'POST',
+        data: { key: search },
+        dataType: 'JSON',
+        success: function(data) {
+            // Simpan data di variabel global untuk pagination
+            window.allData = data;
+            
+            // Render pagination dan tampilkan halaman pertama
+            renderPagination(data.length);
+            showPage(1);
+        }
+    });
+}
+
+function renderPagination(totalItems) {
+    // Hancurkan pagination sebelumnya jika ada
+    $('#pagination').html('');
+    
+    // Inisialisasi pagination baru
+    window.tp = new Pagination('#pagination', {
+        itemsCount: totalItems,
+        pageSize: 10, // Sesuaikan dengan kebutuhan
+        onPageChange: function(paging) {
+            showPage(paging.currentPage);
+        }
+    });
+}
+
+function showPage(pageNumber) {
+    var start = (pageNumber - 1) * 10; // Sesuaikan dengan pageSize
+    var end = start + 10;
+    var pageData = window.allData.slice(start, end);
+    
+    var htmll = '';
+    if (pageData.length === 0) {
+        htmll = '<p>Tidak ada data</p>';
+    } else {
+        pageData.forEach(item => {
+            htmll += `
+            <div class="card m-2 d-flex" style="width: 15rem; cursor: pointer;" onclick="lihatInfo(${item.id_makanan})">
+                <img src="<= base_url('images/')?>${item.gambar}" class="card-img-top" alt="${item.gambar}">
+                <div class="card-body">
+                    <h4>${item.nama_makanan}</h4>
+                </div>
+            </div>
+            `;
+        });
+    }
+    
+    $('#all').html(htmll);
+} -->

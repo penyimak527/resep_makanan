@@ -1,0 +1,37 @@
+Ini adalah project CRUD dengan nama Resep Makanan Pribadi dengan menggunakan AJAX, dengan fitur penggunaan AJAX dengan list berikut :
+ * Menambahkan bahan atau langkah secara dinamis ke form resep tanpa refresh.
+ * Pencarian resep secara instan berdasarkan nama atau bahan.
+ * Menandai resep sebagai favorit.
+
+
+   1. Manajemen Resep (CRUD Lengkap):
+       * Tambah Resep: Form untuk memasukkan nama resep, daftar bahan (dengan jumlah dan satuan), langkah-langkah pembuatan, waktu
+         persiapan, waktu memasak, dan kategori/tag. Pengiriman form menggunakan AJAX.
+       * Lihat Daftar Resep: Menampilkan semua resep dalam bentuk daftar (misalnya, tabel atau kartu). Daftar ini harus dimuat secara
+         dinamis menggunakan AJAX saat halaman pertama kali dibuka atau saat ada perubahan (tambah/edit/hapus).
+       * Lihat Detail Resep: Saat mengklik resep dari daftar, detail lengkap resep akan ditampilkan (bisa dalam modal atau di bagian
+         lain halaman) tanpa memuat ulang halaman, menggunakan AJAX.
+       * Edit Resep: Form untuk mengubah detail resep yang sudah ada. Pengiriman perubahan menggunakan AJAX.
+       * Hapus Resep: Tombol hapus untuk setiap resep, dengan konfirmasi (misalnya, menggunakan modal konfirmasi) sebelum penghapusan.
+         Proses penghapusan menggunakan AJAX.
+
+
+   2. Pencarian dan Filter:
+       * Pencarian Instan: Kolom pencarian yang memfilter daftar resep secara real-time (atau setelah beberapa detik ketikan)
+         berdasarkan nama resep atau bahan, menggunakan AJAX.
+       * Filter Kategori/Tag: Dropdown atau daftar checkbox untuk memfilter resep berdasarkan kategori atau tag yang telah ditentukan.
+         Hasil filter diperbarui via AJAX.
+
+   3. Kategori/Tag Resep:
+       * Kemampuan untuk menambahkan, mengedit, dan menghapus kategori atau tag yang akan digunakan untuk mengelompokkan resep.
+
+
+   4. Validasi Input:
+       * Validasi sisi klien (JavaScript) untuk memastikan data yang dimasukkan valid sebelum dikirim ke server.
+       * Validasi sisi server untuk keamanan dan integritas data.
+
+
+   5. Notifikasi Pengguna:
+       * Pesan notifikasi (misalnya, "Resep berhasil ditambahkan", "Resep dihapus") yang muncul setelah operasi CRUD berhasil atau
+         gagal, tanpa memuat ulang halaman.
+
